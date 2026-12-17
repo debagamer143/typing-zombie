@@ -20,7 +20,8 @@ h1{font-size:2.6rem;margin:0 0 8px;color:var(--acc);letter-spacing:1px}
 p{color:var(--mut);line-height:1.5;margin:8px 0}
 button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:14px 34px;font-size:1.1rem;font-weight:700;margin-top:14px}
 button:focus-visible{outline:3px solid #fff}
-.tab{padding:8px 10px;font-size:.85rem;margin:3px}.tab:disabled{opacity:.45}.list{max-height:46vh;overflow-y:auto;margin-top:8px}.row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #222a40;text-align:left}.row span{flex:1}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.grid .tab{margin:0;padding:8px 2px;font-size:.9rem;line-height:1.2}.grid small{font-size:.7rem;color:#ffd24a}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid3 .tab{margin:0}input.f{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #333b55;background:#0e1424;color:#fff;font-size:1rem}.lnk{background:none;color:var(--mut);text-decoration:underline;padding:6px;margin:4px;font-size:.9rem}.err{color:#ff7b7b;min-height:1.2em;margin:4px 0}h2{margin:6px 0;color:var(--fg)}label{color:var(--mut);font-size:.9rem}#inst{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:5;padding:8px 14px;font-size:.9rem;margin:0;background:#222a40;display:none;white-space:nowrap}
+.tab{padding:8px 10px;font-size:.85rem;margin:3px}.tab:disabled{opacity:.45}.list{max-height:46vh;overflow-y:auto;margin-top:8px}.row{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #222a40;text-align:left}.row span{flex:1}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.grid .tab{margin:0;padding:8px 2px;font-size:.9rem;line-height:1.2}.grid small{font-size:.7rem;color:#ffd24a}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid3 .tab{margin:0}input.f{width:100%;box-sizing:border-box;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #333b55;background:#0e1424;color:#fff;font-size:1rem}.lnk{background:none;color:var(--mut);text-decoration:underline;padding:6px;margin:4px;font-size:.9rem}.err{color:#ff7b7b;min-height:1.2em;margin:4px 0}h2{margin:6px 0;color:var(--fg)}label{color:var(--mut);font-size:.9rem}#pz{position:fixed;right:10px;top:calc(62px + env(safe-area-inset-top,0px));z-index:5;padding:8px 12px;font-size:1rem;margin:0;background:#222a40;display:none}
+#inst{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:5;padding:8px 14px;font-size:.9rem;margin:0;background:#222a40;display:none;white-space:nowrap}
 @keyframes pl{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12)}}
 #set{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:5;padding:8px 12px;font-size:1rem;margin:0;background:#222a40;display:none}table{width:100%;border-collapse:collapse;color:var(--fg)}td,th{padding:6px;border-bottom:1px solid #222a40;font-size:.9rem}
 #mute{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:5;padding:8px 12px;font-size:1rem;margin:0;background:#222a40}
@@ -34,6 +35,7 @@ button:focus-visible{outline:3px solid #fff}
 <button id="kbb">⌨ Keyboard</button>
 <button id="set" aria-label="settings">⚙</button>
 <button id="inst">⬇ Install app</button>
+<button id="pz" aria-label="pause">⏸</button>
 <div id="ui"><div class="box" id="box"></div></div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),kb=$('kb'),ui=$('ui'),box=$('box');
@@ -67,15 +69,15 @@ function spawn(){lvPool=wordsFor(S.lv);const used=Z.map(z=>z.w[0]);let w,t=0;do{
 const sp=.045+S.lv*.0018+Math.random()*.012;
 Z.push({w,i:0,z:1,x:(Math.random()*1.7-.85),sp,ph:Math.random()*6,dead:0})}
 function pos(z){const k=1-z.z*.72;return{x:W/2+z.x*W*.42*k*(z.z*.8+.35),y:H*.40+(1-z.z)*H*.36,s:(28+(1-z.z)*H*.2)}}
-function start(){initA();ac.resume&&ac.resume();lvPool=wordsFor(S.lv);Z=[];B=[];P=[];hp=100;kills=0;combo=0;best=0;score=0;typed=0;right=0;lock=null;need=6+S.lv*2;spawnT=0;playing=true;menu=false;ui.classList.add('hide');kb.focus({preventScroll:true});last=performance.now()}
+function start(){initA();ac.resume&&ac.resume();lvPool=wordsFor(S.lv);Z=[];B=[];P=[];hp=100;kills=0;combo=0;best=0;score=0;typed=0;right=0;lock=null;need=6+S.lv*2;spawnT=0;playing=true;paused=false;history.pushState({g:1},'');menu=false;ui.classList.add('hide');kb.focus({preventScroll:true});last=performance.now()}
 function menuScreen(){menu=true;playing=false;Z=[];B=[];P=[];lock=null;lvPool=wordsFor(2);const wk=weakList();
-box.innerHTML=`<h1>TYPING ZOMBIE</h1><p>Type the word above each zombie. Every correct letter fires a bullet. A mistake breaks your combo.</p><p><b>Level ${S.max}</b> · 🪙 ${coins} · Speed ~${Math.round(skill*12)} WPM</p>${wk.length?`<p>Weak letters: <b style="color:var(--acc)">${wk.map(a=>a[0].toUpperCase()+'×'+a[1]).join('  ')}</b></p>`:''}<button id="go">Play</button><br><button id="lb" style="background:#222a40">Leaderboard</button><br><button id="sh" style="background:#222a40">Shop</button>`;
-ui.classList.remove('hide');$('go').onclick=playMenu;$('lb').onclick=()=>board();$('sh').onclick=()=>shop()}
+box.innerHTML=`<h1>TYPING ZOMBIE</h1><p>Type the word above each zombie. Every correct letter fires a bullet. A mistake breaks your combo.</p><p><b>Level ${S.max}</b> · 🪙 ${coins} · Speed ~${Math.round(skill*12)} WPM</p>${wk.length?`<p>Weak letters: <b style="color:var(--acc)">${wk.map(a=>a[0].toUpperCase()+'×'+a[1]).join('  ')}</b></p>`:''}<button id="go">Play</button><br><button id="lb" style="background:#222a40">Leaderboard</button><br><button id="sh" style="background:#222a40">Shop</button><br><button id="ch" style="background:#222a40">Chat</button>`;
+ui.classList.remove('hide');$('go').onclick=playMenu;$('lb').onclick=()=>board();$('sh').onclick=()=>shop();$('ch').onclick=chatScreen}
 function over(win){playing=false;const acc=typed?Math.round(right/typed*100):100,wk=weakList();
 const L=S.lv;addRun({lv:L,sc:score,acc,cb:best,win:win?1:0});if(win&&window.FB&&window.FBuser)FB.submit(Math.floor((L-1)/50),{sc:score,acc,cb:best,lv:L});let st=0;if(win){st=acc>=92&&hp>=80?3:acc>=80&&hp>=40?2:1;const sm=stars();sm[L]=Math.max(sm[L]||0,st);localStorage.tzStars=JSON.stringify(sm);if(L===S.max)S.max=Math.min(S.max+1,300);S.lv=Math.min(L+1,300);sfx.win()}else sfx.dead();save();localStorage.tzCoins=coins;
 box.innerHTML=`<h1>${win?'Level complete!<br>'+'★'.repeat(st)+'☆'.repeat(3-st):'You died 💀'}</h1><p>Score ${score} · Best combo ${best}<br>Accuracy ${acc}% · Correct letters ${right}<br>Your speed ~${Math.round(skill*12)} WPM</p>${wk.length?`<p>Practice these letters: <b style="color:var(--acc)">${wk.map(a=>a[0].toUpperCase()).join(' ')}</b></p>`:''}<button id="go">${win?'Next level '+S.lv:'Fight again'}</button><br><button id="mn" style="background:#222a40">Menu</button>`;
 setTimeout(()=>{ui.classList.remove('hide');$('go').onclick=start;$('mn').onclick=menuScreen},win?400:1100)}
-function key(c){if(!playing)return;c=c.toLowerCase();if(!/^[a-z]$/.test(c))return;typed++;
+function key(c){if(!playing||paused)return;c=c.toLowerCase();if(!/^[a-z]$/.test(c))return;typed++;
 let t=lock&&Z.includes(lock)&&!lock.dead?lock:null;if(t&&t.i>0&&t.w[t.i]!==c&&t.w[0]===c)t.i=0;
 if(!t){const m=Z.filter(z=>!z.dead&&z.w[0]===c).sort((a,b)=>a.z-b.z);t=m[0]}
 if(t&&t.w[t.i]===c){const nw=performance.now(),gp=(nw-lastK)/1000;lastK=nw;if(gp<2.5&&gp>.05)skill=Math.max(.5,Math.min(6,skill*.92+.08/gp));lock=t;t.i++;right++;combo++;best=Math.max(best,combo);score+=10*Math.min(1+Math.floor(combo/5),5);sfx.shot();flash=.08;
@@ -96,12 +98,12 @@ g.fillStyle='#ff3b3b';g.fillRect(-s*.14+sw,-s*1.16,s*.07,s*.07);g.fillRect(s*.07
 if(lab&&!z.dead&&lock!==z){const fs=Math.max(16,Math.min(34,s*.38));g.font=`bold ${fs}px "Courier New",monospace`;g.textAlign='center';const w=z.w,tw=g.measureText(w).width,lx=x-tw/2,ly=y-s*1.55;
 g.fillStyle='rgba(0,0,0,.7)';g.fillRect(lx-6,ly-fs,tw+12,fs*1.3);if(lock===z){g.strokeStyle='#ffd24a';g.lineWidth=2;g.strokeRect(lx-6,ly-fs,tw+12,fs*1.3)}
 g.textAlign='left';const dn=w.slice(0,z.i),cw=g.measureText(dn).width;g.fillStyle='#7bd88f';g.fillText(dn,lx,ly);g.fillStyle='#fff';g.fillText(w.slice(z.i),lx+cw,ly)}if(lab&&lock===z&&!z.dead){g.fillStyle='#ffd24a';g.beginPath();g.moveTo(x,y-s*1.6);g.lineTo(x-9,y-s*1.6-16);g.lineTo(x+9,y-s*1.6-16);g.fill()}}
-function frame(n){requestAnimationFrame(frame);const dt=Math.min((n-last)/1000,.05);last=n;const t=n/1000;
+function frame(n){requestAnimationFrame(frame);const dt=paused?0:Math.min((n-last)/1000,.05);last=n;const t=n/1000;
 const LC=LOCS[ST.loc],GN=GUNS[ST.gun];const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,LC[1]);gr.addColorStop(.4,LC[2]);gr.addColorStop(.4,LC[3]);gr.addColorStop(1,LC[4]);g.fillStyle=gr;g.fillRect(0,0,W,H);
 g.fillStyle='#fff';for(let i=0;i<40;i++)g.fillRect((i*137.5)%W,(i*53)%(H*.35),1.5,1.5);
 const mx=W*.78,my=H*.14,mr=Math.min(W,H)*.08;const mg2=g.createRadialGradient(mx,my,mr*.5,mx,my,mr*3);mg2.addColorStop(0,'rgba(255,250,220,.45)');mg2.addColorStop(1,'rgba(255,250,220,0)');g.fillStyle=mg2;g.fillRect(mx-mr*3,my-mr*3,mr*6,mr*6);g.fillStyle=LC[5];g.beginPath();g.arc(mx,my,mr,0,7);g.fill();
 g.fillStyle=LC[6];for(let i=0;i<7;i++){const tx=i*W/6,th=H*.1+(i%3)*H*.03;g.fillRect(tx-6,H*.40-th,12,th);g.beginPath();g.moveTo(tx-30,H*.40-th*.4);g.lineTo(tx,H*.40-th*1.7);g.lineTo(tx+30,H*.40-th*.4);g.fill()}
-if(!playing&&menu)demo(dt);if(kv!==playing){kv=playing;$('kbb').style.display=playing?'block':'none'}const sv=menu&&(window.FBuser||window.offline)?'block':'none';if(mv!==sv){mv=sv;$('set').style.display=sv}const iv=menu&&!isApp&&!window.instDone?'block':'none';if(iv!==ivs){ivs=iv;$('inst').style.display=iv}if(playing){spawnT-=dt;if(spawnT<=0&&Z.filter(z=>!z.dead).length<Math.min(2+Math.floor(S.lv/4),6)&&kills+Z.length<need+3){spawn();spawnT=Math.max(.9,2.8-S.lv*.06)}
+if(!playing&&menu)demo(dt);if(kv!==playing){kv=playing;$('kbb').style.display=playing?'block':'none';$('pz').style.display=playing?'block':'none'}const sv=menu&&(window.FBuser||window.offline)?'block':'none';if(mv!==sv){mv=sv;$('set').style.display=sv}const iv=menu&&!isApp&&!window.instDone?'block':'none';if(iv!==ivs){ivs=iv;$('inst').style.display=iv}if(playing){spawnT-=dt;if(spawnT<=0&&Z.filter(z=>!z.dead).length<Math.min(2+Math.floor(S.lv/4),6)&&kills+Z.length<need+3){spawn();spawnT=Math.max(.9,2.8-S.lv*.06)}
 for(const z of Z){if(z.dead){z.dt+=dt;continue}z.z-=z.sp*dt;if(z.z<=0){z.dead=1;z.dt=0;if(lock===z)lock=null;hp-=20;skill=Math.max(.5,skill*.9);combo=0;hurtT=.4;sfx.hurt();if(hp<=0){hp=0;over(false)}}}
 Z=Z.filter(z=>!z.dead||z.dt<.5);
 if(playing&&kills>=need&&!Z.some(z=>!z.dead))over(true)}
@@ -189,8 +191,8 @@ const pwl='<label><input type="checkbox" id="sp"> Show password</label>',er=`<p 
 let h='<h1 style="font-size:2rem">TYPING ZOMBIE</h1>';
 if(mode==='home')h+='<p>Type fast. Learn English. Survive the night.</p>'+(INAPP?'<p style="color:#ffd24a">'+(/android/i.test(navigator.userAgent)?'Tap <b>Install app</b> above to open this game in Chrome and install it.':'Open this link in Safari to install this game as an app.')+'</p>':'')+'<button id="a1">Sign in</button><p style="margin:0">New player</p><br><button id="a2" style="background:#222a40">Login</button><p style="margin:0">I already have an account</p>';
 else if(mode==='up')h+='<h2>Sign in</h2>'+fld('n','Player name (3-15 letters, numbers, _)')+fld('m','Email (used to reset password)','email')+fld('p','Password (min 6)','password')+fld('p2','Re-enter password','password')+pwl+er+'<button id="go2">Create account</button><br><button class="lnk" id="bk">Back</button>';
-else if(mode==='in')h+='<h2>Login</h2>'+fld('n','Player name')+fld('p','Password','password')+pwl+er+'<button id="go2">Login</button><br><button class="lnk" id="fg">Forgot password?</button><button class="lnk" id="bk">Back</button>';
-else h+='<h2>Reset password</h2><p>Enter your player name. We will email a reset link to the address you signed up with.</p>'+fld('n','Player name')+er+'<button id="go2">Send reset link</button><br><button class="lnk" id="bk">Back</button>';
+else if(mode==='in')h+='<h2>Login</h2><p>Use the email you signed up with.</p>'+fld('n','Email','email')+fld('p','Password','password')+pwl+er+'<button id="go2">Login</button><br><button class="lnk" id="fg">Forgot password?</button><button class="lnk" id="bk">Back</button>';
+else h+='<h2>Reset password</h2><p>Enter the email you signed up with. We will send you a reset link.</p>'+fld('n','Email','email')+er+'<button id="go2">Send reset link</button><br><button class="lnk" id="bk">Back</button>';
 box.innerHTML=h;ui.classList.remove('hide');
 if($('a1'))$('a1').onclick=()=>authScreen('up');if($('a2'))$('a2').onclick=()=>authScreen('in');
 if($('fg'))$('fg').onclick=()=>authScreen('fg');
@@ -205,9 +207,9 @@ if(!/^\S+@\S+\.\S+$/.test(m))return fail('Enter a valid email.');
 if(pw.length<6)return fail('Password must be at least 6 characters.');
 if(pw!==$('p2').value)return fail('Passwords do not match.');
 const r=await FB.signup(n,m,pw);if(r.ok)menuScreen();else fail(AM[r.err]||AM.x)}
-else if(mode==='in'){if(!n||!pw)return fail('Enter your name and password.');const r=await FB.login(n,pw);if(r.ok)location.reload();else fail(AM[r.err]||AM.x)}
-else{if(!n)return fail('Enter your player name.');const r=await FB.reset(n);
-if(r.err)fail(AM[r.err]||AM.x);else{e.style.color='#7bd88f';e.textContent='If this name exists, a reset link was sent to its email. Check spam too.';b.disabled=false}}};}
+else if(mode==='in'){if(!/^\S+@\S+\.\S+$/.test(n)||!pw)return fail('Enter your email and password.');const r=await FB.login(n,pw);if(r.ok)location.reload();else fail(AM[r.err]||AM.x)}
+else{if(!/^\S+@\S+\.\S+$/.test(n))return fail('Enter a valid email.');const r=await FB.reset(n);
+if(r.err)fail(AM[r.err]||AM.x);else{e.style.color='#7bd88f';e.textContent='If this email has an account, a reset link was sent. Check spam too.';b.disabled=false}}};}
 window.onAuth=async u=>{window.FBready=1;if(!u){authScreen();return}
 if(sessionStorage.tzUid!==u.uid){try{const d=await FB.pull(u.uid);applyCloud(d);sessionStorage.tzUid=u.uid;location.reload();return}catch(e){}}
 menuScreen()};
@@ -231,35 +233,57 @@ if(INAPP&&/android/i.test(navigator.userAgent)&&!window.triedIntent){window.trie
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 box.innerHTML='<h1 style="font-size:2rem">Install app</h1><p>'+(INAPP?(ios?'You opened the game inside another app. Tap the <b>Share</b> or <b>&#8943;</b> button and choose <b>Open in Safari</b>, then tap Share and <b>Add to Home Screen</b>.':'You opened the game inside another app (like Instagram). Tap the <b>&#8942;</b> menu at the top right and choose <b>Open in Chrome</b> (or <b>Open in browser</b>). Then press <b>Install app</b> there.'):ios?'Open this page in Safari, tap the Share button, then choose <b>Add to Home Screen</b>.':'Tap the <b>&#8942;</b> menu in Chrome, then choose <b>Install app</b> (or <b>Add to Home screen</b>).')+'</p><p>The game gets its own icon on your phone.</p>'+(INAPP?'<button id="cp" style="background:#222a40">Copy game link</button><br>':'')+'<button id="ib">Back</button>';ui.classList.remove('hide');if($('cp'))$('cp').onclick=()=>{const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{$('cp').textContent='Link copied!'}).catch(()=>{$('cp').textContent=u})};
 $('ib').onclick=()=>{if(window.FBuser)menuScreen();else authScreen()}};
+let paused=false,chatUnsub=null,lastSend=0;
+function pauseGame(){if(!playing||paused)return;paused=true;
+box.innerHTML='<h1 style="font-size:2rem">Paused</h1><p>Level '+S.lv+'</p><button id="rs">Resume</button><br><button id="lm" style="background:#222a40">Leave match</button><p style="font-size:.85rem">Leaving ends this match. Coins you collected are kept.</p>';
+ui.classList.remove('hide');
+$('rs').onclick=()=>{paused=false;ui.classList.add('hide');kb.focus({preventScroll:true})};
+$('lm').onclick=()=>{playing=false;paused=false;localStorage.tzCoins=coins;save();menuScreen()}}
+$('pz').onclick=pauseGame;
+addEventListener('popstate',()=>{if(playing){if(!paused)pauseGame();history.pushState({g:1},'')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
+const BAD=/\b(fuck\w*|shit\w*|bitch\w*|bastard|madarchod|bhenchod|behenchod|chutiya\w*|gandu|randi|harami)\b/gi;
+function cleanMsg(t){t=t.trim().replace(/\s+/g,' ');if(/https?:|www\.|\.com|\.in\b|@/i.test(t))return null;if(/\d{7,}/.test(t.replace(/\s/g,'')))return null;return t.replace(BAD,'***')}
+function chatScreen(){if(chatUnsub){chatUnsub();chatUnsub=null}
+if(!window.FB||!window.FBuser){box.innerHTML='<h1 style="font-size:2rem">Chat</h1><p>Chat needs internet and a logged-in account.</p><button id="bk">Back</button>';$('bk').onclick=menuScreen;return}
+const b=Math.floor((S.max-1)/50),lo=b*50+1,me=window.FBuser.uid;
+box.innerHTML=`<h1 style="font-size:2rem">Chat</h1><p>Levels ${lo}\u2013${lo+49} \u00b7 players in your leaderboard bracket</p><div class="list" id="cl" style="min-height:28vh"><p>Loading...</p></div><p class="err" id="ce"></p><input class="f" id="ci" maxlength="200" placeholder="Tell us your problem or say hi" autocomplete="off"><button id="cs">Send</button><br><button class="lnk" id="bk">Back</button><p style="font-size:.8rem">Be kind. No links, emails or phone numbers. The admin can read this chat.</p>`;
+$('bk').onclick=()=>{if(chatUnsub){chatUnsub();chatUnsub=null}menuScreen()};
+chatUnsub=FB.chatListen(b,ms=>{const cl=$('cl');if(!cl)return;if(!ms){cl.innerHTML='<p>Could not load chat.</p>';return}
+cl.innerHTML=ms.length?ms.map(m=>`<div class="row" style="${m.uid===me?'background:#1b2540':''}"><span><b style="color:${m.name==='Admin'?'#ff8a8a':'#ffd24a'}">${esc(m.name||'')}</b><br>${esc(m.text||'')}</span></div>`).join(''):'<p>No messages yet. Say hi!</p>';cl.scrollTop=cl.scrollHeight});
+const send=async()=>{const i=$('ci'),e=$('ce');if(!i.value.trim())return;const t=cleanMsg(i.value);
+if(t===null){e.textContent='No links, emails or phone numbers please.';return}
+if(Date.now()-lastSend<3000){e.textContent='Please wait a few seconds.';return}
+e.textContent='';lastSend=Date.now();i.value='';const r=await FB.chatSend(b,t);if(r.err)e.textContent='Could not send. Try again.'};
+$('cs').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 requestAnimationFrame(frame);boot();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile,deleteUser} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs,serverTimestamp,onSnapshot,addDoc} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyDuyeNyKMEo85_1Tgcxzpy569HadBJ7gUs",authDomain:"typing-zombie-game.firebaseapp.com",projectId:"typing-zombie-game",storageBucket:"typing-zombie-game.firebasestorage.app",messagingSenderId:"487596932270",appId:"1:487596932270:web:afe476f5249e928162c13f"});
 const auth=getAuth(app),db=getFirestore(app),key=n=>n.toLowerCase(),ec=e=>(e&&e.code)||'x';
-async function emailOf(id){if(id.includes('@'))return id;const s=await getDoc(doc(db,'usernames',key(id)));return s.exists()?s.data().email:null}
 window.FB={
 async signup(name,email,pw){window.FBbusy=1;try{
-if((await getDoc(doc(db,'usernames',key(name)))).exists())return{err:'taken'};
 const c=await createUserWithEmailAndPassword(auth,email,pw);
-try{await setDoc(doc(db,'usernames',key(name)),{uid:c.user.uid,email,name})}catch(e){await deleteUser(c.user);return{err:'taken'}}
+try{await setDoc(doc(db,'usernames',key(name)),{uid:c.user.uid,name})}catch(e){await deleteUser(c.user);return{err:'taken'}}
 await updateProfile(c.user,{displayName:name});
 window.FBuser=c.user;sessionStorage.tzUid=c.user.uid;
 await setDoc(doc(db,'users',c.user.uid),window.snapshot(name));
 return{ok:1}}catch(e){return{err:ec(e)}}finally{window.FBbusy=0}},
-async login(id,pw){window.FBbusy=1;try{const email=await emailOf(id);if(!email)return{err:'auth/invalid-credential'};
-const c=await signInWithEmailAndPassword(auth,email,pw);
+async login(id,pw){window.FBbusy=1;try{const c=await signInWithEmailAndPassword(auth,id.trim(),pw);
 const d=await getDoc(doc(db,'users',c.user.uid));
 window.applyCloud(d.exists()?d.data():null);sessionStorage.tzUid=c.user.uid;
 return{ok:1}}catch(e){return{err:ec(e)}}finally{window.FBbusy=0}},
-async reset(id){try{const email=await emailOf(id);if(email)await sendPasswordResetEmail(auth,email);return{ok:1}}catch(e){return ec(e)==='auth/network-request-failed'?{err:ec(e)}:{ok:1}}},
+async reset(id){try{await sendPasswordResetEmail(auth,id.trim());return{ok:1}}catch(e){return ec(e)==='auth/network-request-failed'?{err:ec(e)}:{ok:1}}},
 logout:()=>signOut(auth),
 async pull(uid){const d=await getDoc(doc(db,'users',uid));return d.exists()?d.data():null},
 save(d){const u=window.FBuser;if(u)setDoc(doc(db,'users',u.uid),d,{merge:true}).catch(()=>{})},
 async submit(b,d){const u=window.FBuser;if(!u)return;try{const r=doc(db,'boards','b'+b,'entries',u.uid),s=await getDoc(r);if(!s.exists()||s.data().sc<d.sc)await setDoc(r,{...d,uid:u.uid,name:u.displayName||'Player',t:serverTimestamp()})}catch(e){}},
-async top(b){const q=query(collection(db,'boards','b'+b,'entries'),orderBy('sc','desc'),limit(10));return(await getDocs(q)).docs.map(x=>x.data())}
+async top(b){const q=query(collection(db,'boards','b'+b,'entries'),orderBy('sc','desc'),limit(10));return(await getDocs(q)).docs.map(x=>x.data())},
+chatListen(b,cb){return onSnapshot(query(collection(db,'chats',String(b),'messages'),orderBy('t','desc'),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).reverse()),()=>cb(null))},
+async chatSend(b,text){const u=window.FBuser;try{await addDoc(collection(db,'chats',String(b),'messages'),{uid:u.uid,name:u.displayName||'Player',text,t:serverTimestamp()});return{ok:1}}catch(e){return{err:ec(e)}}}
 };
 onAuthStateChanged(auth,u=>{window.FBuser=u;if(!window.FBbusy&&window.onAuth)window.onAuth(u)});
 </script>
