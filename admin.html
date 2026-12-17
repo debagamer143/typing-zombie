@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Typing Zombie Admin</title>
+<style>
+:root{--bg:#0a0e1a;--fg:#e8ecf5;--acc:#e5484d;--mut:#8b93a8;--sf:#161d33;--gold:#ffd24a;--ok:#7bd88f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Trebuchet MS",sans-serif;padding:14px;max-width:720px;margin:auto}
+h1{font-size:1.4rem;color:var(--acc);margin:6px 0}h2{font-size:1.1rem;margin:14px 0 6px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;font-size:.95rem;margin:3px}
+button.g{background:#222a40}button.on{background:var(--acc)}button.d{background:#5a1a1e;padding:6px 10px;font-size:.8rem}
+input{width:100%;padding:11px;margin:5px 0;border-radius:8px;border:1px solid #333b55;background:#0e1424;color:#fff;font-size:1rem}
+.card{background:var(--sf);border-radius:12px;padding:12px;margin:10px 0}.mut{color:var(--mut);font-size:.85rem}.err{color:#ff7b7b}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #222a40;font-size:.9rem;text-align:left}
+.msg{padding:8px;border-bottom:1px solid #222a40;display:flex;gap:8px;align-items:flex-start}.msg div{flex:1;word-break:break-word}
+.bar{background:var(--acc);height:14px;border-radius:4px;min-width:3px}.row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.list{max-height:55vh;overflow-y:auto}
+</style></head><body>
+<h1>Typing Zombie &middot; Admin</h1>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+import {getFirestore,doc,collection,query,orderBy,limit,getDocs,onSnapshot,addDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyDuyeNyKMEo85_1Tgcxzpy569HadBJ7gUs",authDomain:"typing-zombie-game.firebaseapp.com",projectId:"typing-zombie-game",storageBucket:"typing-zombie-game.firebasestorage.app",messagingSenderId:"487596932270",appId:"1:487596932270:web:afe476f5249e928162c13f"});
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),A=$('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BR=['1-50','51-100','101-150','151-200','201-250','251-300'];
+let unsub=null;const stop=()=>{if(unsub){unsub();unsub=null}};
+const brBtns=(cur,fn)=>BR.map((n,i)=>`<button class="${i===cur?'on':'g'}" data-b="${i}">${n}</button>`).join('');
+function loginView(msg){stop();
+A.innerHTML=`<div class="card"><h2>Admin login</h2><input id="e" type="email" placeholder="Admin email" autocomplete="off"><input id="p" type="password" placeholder="Password"><p class="err" id="er">${esc(msg||'')}</p><button id="go">Login</button></div>`;
+$('go').onclick=async()=>{$('er').textContent='Please wait...';try{await signInWithEmailAndPassword(auth,$('e').value.trim(),$('p').value)}catch(e){$('er').textContent='Wrong email or password.'}}}
+function shell(tab){stop();
+A.innerHTML=`<div><button class="${tab==='o'?'on':'g'}" id="t1">Overview</button><button class="${tab==='c'?'on':'g'}" id="t2">Chats</button><button class="${tab==='l'?'on':'g'}" id="t3">Leaderboard</button><button class="g" id="lo">Log out</button></div><div id="v"><p class="mut">Loading...</p></div>`;
+$('t1').onclick=overview;$('t2').onclick=()=>chats(0);$('t3').onclick=()=>boards(0);$('lo').onclick=()=>signOut(auth)}
+const denied=e=>{const v=$('v');if(v)v.innerHTML='<p class="err">Not allowed or failed to load. This account may not be the admin account, or the Firestore rules are not updated yet.</p>'};
+async function overview(){shell('o');
+try{const s=await getDocs(query(collection(db,'users'),orderBy('max','desc'),limit(500)));const us=s.docs.map(d=>d.data());
+const cnt={};us.forEach(u=>{const m=+u.max||1;cnt[m]=(cnt[m]||0)+1});
+const stuck=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=stuck.length?stuck[0][1]:1;
+$('v').innerHTML=`<div class="card"><h2>Players</h2><p>Total (up to 500 shown): <b>${us.length}</b></p><p class="mut">Highest level reached: ${us.length?us[0].max:'-'}</p></div>
+<div class="card"><h2>Where players are right now</h2><p class="mut">Number of players whose current level is X. A tall bar can mean many are stuck there.</p>${stuck.map(([l,c])=>`<div class="row"><span style="width:70px">Level ${l}</span><div class="bar" style="width:${Math.round(c/mx*60)+3}%"></div><span>${c}</span></div>`).join('')||'<p class="mut">No players yet.</p>'}</div>
+<div class="card"><h2>Top players</h2><table><tr><th>Name</th><th>Level</th><th>Coins</th></tr>${us.slice(0,100).map(u=>`<tr><td>${esc(u.name)}</td><td>${+u.max||1}</td><td>${+u.coins||0}</td></tr>`).join('')}</table></div>`}catch(e){denied(e)}}
+function chats(b){shell('c');
+$('v').innerHTML=`<div>${brBtns(b)}</div><p class="mut">Chat for levels ${BR[b]}. Newest at the bottom.</p><div class="card list" id="ml"><p class="mut">Loading...</p></div><input id="mi" maxlength="200" placeholder="Reply as Admin"><button id="ms">Send as Admin</button>`;
+document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>chats(+x.dataset.b));
+unsub=onSnapshot(query(collection(db,'chats',String(b),'messages'),orderBy('t','desc'),limit(100)),s=>{const ml=$('ml');if(!ml)return;
+const ms=s.docs.map(d=>({id:d.id,...d.data()})).reverse();
+ml.innerHTML=ms.length?ms.map(m=>`<div class="msg"><div><b style="color:${m.name==='Admin'?'#ff8a8a':'#ffd24a'}">${esc(m.name)}</b> <span class="mut">${m.t&&m.t.toDate?m.t.toDate().toLocaleString():''}</span><br>${esc(m.text)}</div><button class="d" data-del="${m.id}">Delete</button></div>`).join(''):'<p class="mut">No messages.</p>';
+ml.scrollTop=ml.scrollHeight;ml.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>deleteDoc(doc(db,'chats',String(b),'messages',x.dataset.del)).catch(()=>alert('Delete failed')))},denied);
+$('ms').onclick=async()=>{const t=$('mi').value.trim();if(!t)return;$('mi').value='';try{await addDoc(collection(db,'chats',String(b),'messages'),{uid:auth.currentUser.uid,name:'Admin',text:t,t:serverTimestamp()})}catch(e){alert('Could not send')}}}
+async function boards(b){shell('l');
+$('v').innerHTML=`<div>${brBtns(b)}</div><p class="mut">Top scores for levels ${BR[b]}. Delete fake or suspicious entries.</p><div class="card list" id="bl"><p class="mut">Loading...</p></div>`;
+document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>boards(+x.dataset.b));
+try{const s=await getDocs(query(collection(db,'boards','b'+b,'entries'),orderBy('sc','desc'),limit(50)));
+$('bl').innerHTML=s.docs.length?`<table><tr><th>#</th><th>Name</th><th>Score</th><th>Acc</th><th></th></tr>${s.docs.map((d,i)=>{const r=d.data();return `<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${+r.sc||0}</td><td>${+r.acc||0}%</td><td><button class="d" data-del="${d.id}">Delete</button></td></tr>`}).join('')}</table>`:'<p class="mut">No entries.</p>';
+$('bl').querySelectorAll('[data-del]').forEach(x=>x.onclick=async()=>{if(confirm('Delete this entry?')){await deleteDoc(doc(db,'boards','b'+b,'entries',x.dataset.del)).catch(()=>alert('Delete failed'));boards(b)}})}catch(e){denied(e)}}
+onAuthStateChanged(auth,u=>{if(u)overview();else loginView()});
+</script></body></html>
