@@ -13,9 +13,9 @@
 :root{--bg:#0a0e1a;--fg:#e8ecf5;--acc:#e5484d;--ok:#7bd88f;--mut:#8b93a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%}
-#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,16,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);text-align:center;padding:20px}
+#ui{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(5,8,16,.4);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);text-align:center;padding:20px}
 #ui.hide{display:none}
-.box{max-width:420px;background:rgba(5,8,16,.6);padding:18px;border-radius:14px}
+.box{margin:auto;width:100%;max-width:420px;background:rgba(5,8,16,.6);padding:18px;border-radius:14px}
 h1{font-size:2.6rem;margin:0 0 8px;color:var(--acc);letter-spacing:1px}
 p{color:var(--mut);line-height:1.5;margin:8px 0}
 button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:14px 34px;font-size:1.1rem;font-weight:700;margin-top:14px}
@@ -71,8 +71,8 @@ Z.push({w,i:0,z:1,x:(Math.random()*1.7-.85),sp,ph:Math.random()*6,dead:0})}
 function pos(z){const k=1-z.z*.72;return{x:W/2+z.x*W*.42*k*(z.z*.8+.35),y:H*.40+(1-z.z)*H*.36,s:(28+(1-z.z)*H*.2)}}
 function start(){initA();ac.resume&&ac.resume();lvPool=wordsFor(S.lv);Z=[];B=[];P=[];hp=100;kills=0;combo=0;best=0;score=0;typed=0;right=0;lock=null;need=6+S.lv*2;spawnT=0;playing=true;paused=false;history.pushState({g:1},'');menu=false;ui.classList.add('hide');kb.focus({preventScroll:true});last=performance.now()}
 function menuScreen(){menu=true;playing=false;Z=[];B=[];P=[];lock=null;lvPool=wordsFor(2);const wk=weakList();
-box.innerHTML=`<h1>TYPING ZOMBIE</h1><p>Type the word above each zombie. Every correct letter fires a bullet. A mistake breaks your combo.</p><p><b>Level ${S.max}</b> · 🪙 ${coins} · Speed ~${Math.round(skill*12)} WPM</p>${wk.length?`<p>Weak letters: <b style="color:var(--acc)">${wk.map(a=>a[0].toUpperCase()+'×'+a[1]).join('  ')}</b></p>`:''}<button id="go">Play</button><br><button id="lb" style="background:#222a40">Leaderboard</button><br><button id="sh" style="background:#222a40">Shop</button><br><button id="ch" style="background:#222a40">Chat</button>`;
-ui.classList.remove('hide');$('go').onclick=playMenu;$('lb').onclick=()=>board();$('sh').onclick=()=>shop();$('ch').onclick=chatScreen}
+box.innerHTML=`<h1>TYPING ZOMBIE</h1><p>Type the word above each zombie. Every correct letter fires a bullet. A mistake breaks your combo.</p><p><b>Level ${S.max}</b> · 🪙 ${coins} · Speed ~${Math.round(skill*12)} WPM</p><p id="rk" style="font-size:.9rem;margin:4px 0"></p>${window.guest?'<p style="color:#ffd24a;margin:4px 0">Playing as guest. Create a free account to save online and join the leaderboard.</p><button id="ca">Create account</button> <button id="li" style="background:#222a40">Login</button><br>':''}${wk.length?`<p>Weak letters: <b style="color:var(--acc)">${wk.map(a=>a[0].toUpperCase()+'×'+a[1]).join('  ')}</b></p>`:''}<button id="go">Play</button><br><button id="lb" style="background:#222a40">Leaderboard</button><br><button id="sh" style="background:#222a40">Shop</button><br><button id="ch" style="background:#222a40">Chat</button>`;
+ui.classList.remove('hide');if($('ca')){$('ca').onclick=()=>{localStorage.removeItem('tzGuest');window.offline=0;window.guest=0;authScreen('up')};$('li').onclick=()=>{localStorage.removeItem('tzGuest');window.offline=0;window.guest=0;authScreen('in')}}rankCheck();$('go').onclick=playMenu;$('lb').onclick=()=>board();$('sh').onclick=()=>shop();$('ch').onclick=chatScreen}
 function over(win){playing=false;const acc=typed?Math.round(right/typed*100):100,wk=weakList();
 const L=S.lv;addRun({lv:L,sc:score,acc,cb:best,win:win?1:0});if(win&&window.FB&&window.FBuser)FB.submit(Math.floor((L-1)/50),{sc:score,acc,cb:best,lv:L});let st=0;if(win){st=acc>=92&&hp>=80?3:acc>=80&&hp>=40?2:1;const sm=stars();sm[L]=Math.max(sm[L]||0,st);localStorage.tzStars=JSON.stringify(sm);if(L===S.max)S.max=Math.min(S.max+1,300);S.lv=Math.min(L+1,300);sfx.win()}else sfx.dead();save();localStorage.tzCoins=coins;
 box.innerHTML=`<h1>${win?'Level complete!<br>'+'★'.repeat(st)+'☆'.repeat(3-st):'You died 💀'}</h1><p>Score ${score} · Best combo ${best}<br>Accuracy ${acc}% · Correct letters ${right}<br>Your speed ~${Math.round(skill*12)} WPM</p>${wk.length?`<p>Practice these letters: <b style="color:var(--acc)">${wk.map(a=>a[0].toUpperCase()).join(' ')}</b></p>`:''}<button id="go">${win?'Next level '+S.lv:'Fight again'}</button><br><button id="mn" style="background:#222a40">Menu</button>`;
@@ -158,7 +158,7 @@ let TL=localStorage.tzLang||'hi';
 const mean=w=>TL==='hi'?D[w]:(TR[TL]||[])[WS.indexOf(w)]||D[w];
 function settings(){const b=LN.map(([k,n])=>`<button class="tab" data-k="${k}" style="background:${k===TL?'var(--acc)':'#222a40'}">${n}</button>`).join('');
 box.innerHTML=`<h1 style="font-size:2rem">Settings</h1><p>This game teaches English. Choose the language for the word meanings shown after each zombie.</p><div class="grid3">${b}</div>${window.FBuser?`<p>Signed in as <b>${esc(window.FBuser.displayName||'')}</b></p><button id="lo" style="background:#222a40">Log out</button>`:''}<button id="bk">Back</button>`;
-box.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{TL=x.dataset.k;localStorage.tzLang=TL;cloudSave();settings()});$('bk').onclick=menuScreen;if($('lo'))$('lo').onclick=()=>{clearLocal();sessionStorage.removeItem('tzUid');FB.logout().then(()=>location.reload())}}
+box.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{TL=x.dataset.k;localStorage.tzLang=TL;cloudSave();settings()});$('bk').onclick=menuScreen;if($('lo'))$('lo').onclick=()=>{localStorage.removeItem('tzGuest');clearLocal();sessionStorage.removeItem('tzUid');FB.logout().then(()=>location.reload())}}
 $('set').onclick=settings;
 function playMenu(){box.innerHTML=`<h1 style="font-size:2rem">Play</h1><p>You are on level ${S.max}</p><button id="nx">Continue · Level ${S.max}</button><br><button id="ls" style="background:#222a40">All Levels</button><br><button id="bk" style="background:#222a40">Back</button>`;$('nx').onclick=()=>{S.lv=S.max;start()};$('ls').onclick=()=>levels();$('bk').onclick=menuScreen}
 const stars=()=>JSON.parse(localStorage.tzStars||'{}');
@@ -189,12 +189,12 @@ const fld=(id,ph,t)=>`<input class="f" id="${id}" placeholder="${ph}" type="${t|
 function authScreen(mode,msg){mode=mode||'home';
 const pwl='<label><input type="checkbox" id="sp"> Show password</label>',er=`<p class="err" id="er">${msg||''}</p>`;
 let h='<h1 style="font-size:2rem">TYPING ZOMBIE</h1>';
-if(mode==='home')h+='<p>Type fast. Learn English. Survive the night.</p>'+(INAPP?'<p style="color:#ffd24a">'+(/android/i.test(navigator.userAgent)?'Tap <b>Install app</b> above to open this game in Chrome and install it.':'Open this link in Safari to install this game as an app.')+'</p>':'')+'<button id="a1">Sign in</button><p style="margin:0">New player</p><br><button id="a2" style="background:#222a40">Login</button><p style="margin:0">I already have an account</p>';
+if(mode==='home')h+='<p>Type fast. Learn English. Survive the night.</p>'+(INAPP?'<p style="color:#ffd24a">'+(/android/i.test(navigator.userAgent)?'Tap <b>Install app</b> above to open this game in Chrome and install it.':'Open this link in Safari to install this game as an app.')+'</p>':'')+'<button id="a1">Sign in</button><p style="margin:0">New player</p><br><button id="a2" style="background:#222a40">Login</button><p style="margin:0">I already have an account</p><br><button class="lnk" id="a3">Play as guest</button><p style="margin:0;font-size:.8rem">Progress is saved only on this phone</p>';
 else if(mode==='up')h+='<h2>Sign in</h2>'+fld('n','Player name (3-15 letters, numbers, _)')+fld('m','Email (used to reset password)','email')+fld('p','Password (min 6)','password')+fld('p2','Re-enter password','password')+pwl+er+'<button id="go2">Create account</button><br><button class="lnk" id="bk">Back</button>';
 else if(mode==='in')h+='<h2>Login</h2><p>Use the email you signed up with.</p>'+fld('n','Email','email')+fld('p','Password','password')+pwl+er+'<button id="go2">Login</button><br><button class="lnk" id="fg">Forgot password?</button><button class="lnk" id="bk">Back</button>';
 else h+='<h2>Reset password</h2><p>Enter the email you signed up with. We will send you a reset link.</p>'+fld('n','Email','email')+er+'<button id="go2">Send reset link</button><br><button class="lnk" id="bk">Back</button>';
 box.innerHTML=h;ui.classList.remove('hide');
-if($('a1'))$('a1').onclick=()=>authScreen('up');if($('a2'))$('a2').onclick=()=>authScreen('in');
+if($('a1'))$('a1').onclick=()=>authScreen('up');if($('a2'))$('a2').onclick=()=>authScreen('in');if($('a3'))$('a3').onclick=()=>{localStorage.tzGuest='1';window.offline=1;window.guest=1;menuScreen()};
 if($('fg'))$('fg').onclick=()=>authScreen('fg');
 if($('bk'))$('bk').onclick=()=>authScreen(mode==='fg'?'in':'home');
 if($('sp'))$('sp').onchange=()=>['p','p2'].forEach(i=>{if($(i))$(i).type=$('sp').checked?'text':'password'});
@@ -210,7 +210,8 @@ const r=await FB.signup(n,m,pw);if(r.ok)menuScreen();else fail(AM[r.err]||AM.x)}
 else if(mode==='in'){if(!/^\S+@\S+\.\S+$/.test(n)||!pw)return fail('Enter your email and password.');const r=await FB.login(n,pw);if(r.ok)location.reload();else fail(AM[r.err]||AM.x)}
 else{if(!/^\S+@\S+\.\S+$/.test(n))return fail('Enter a valid email.');const r=await FB.reset(n);
 if(r.err)fail(AM[r.err]||AM.x);else{e.style.color='#7bd88f';e.textContent='If this email has an account, a reset link was sent. Check spam too.';b.disabled=false}}};}
-window.onAuth=async u=>{window.FBready=1;if(!u){authScreen();return}
+window.onAuth=async u=>{window.FBready=1;if(!u){if(localStorage.tzGuest){window.offline=1;window.guest=1;menuScreen()}else authScreen();return}
+localStorage.removeItem('tzGuest');window.guest=0;window.offline=0;
 if(sessionStorage.tzUid!==u.uid){try{const d=await FB.pull(u.uid);applyCloud(d);sessionStorage.tzUid=u.uid;location.reload();return}catch(e){}}
 menuScreen()};
 function boot(){box.innerHTML='<h1 style="font-size:2rem">TYPING ZOMBIE</h1><p>Connecting...</p>';ui.classList.remove('hide');
@@ -218,7 +219,7 @@ setTimeout(()=>{if(!window.FBready&&!window.offline){box.innerHTML='<h1 style="f
 async function board(sel){const top=Math.floor((S.max-1)/50);sel=sel==null?top:sel;let tabs='';
 for(let i=0;i<6;i++){const lo=i*50+1,open=i<=top;tabs+=`<button class="tab" data-i="${i}" ${open?'':'disabled'} style="background:${i===sel?'var(--acc)':'#222a40'}">${open?'':'\ud83d\udd12 '}${lo}\u2013${lo+49}</button>`}
 const lo=sel*50+1,nx=(top+1)*50+1;
-box.innerHTML=`<h1 style="font-size:2rem">Leaderboard</h1><div>${tabs}</div><p>Levels ${lo}\u2013${lo+49}</p><p id="lbb">Loading...</p><p>Your level: <b>${S.max}</b>${nx<=300?` \u00b7 next bracket opens at level ${nx}`:''}</p><button id="bk">Back</button>`;
+box.innerHTML=`<h1 style="font-size:2rem">Leaderboard</h1><div>${tabs}</div><p>Levels ${lo}\u2013${lo+49}</p>${window.guest?'<p style="color:#ffd24a;font-size:.85rem">Showing runs on this phone only. Create an account to join the online leaderboard.</p>':''}<p id="lbb">Loading...</p><p>Your level: <b>${S.max}</b>${nx<=300?` \u00b7 next bracket opens at level ${nx}`:''}</p><button id="bk">Back</button>`;
 box.querySelectorAll('.tab').forEach(b=>b.onclick=()=>board(+b.dataset.i));$('bk').onclick=menuScreen;
 let rows;try{rows=window.FB&&window.FBuser?await FB.top(sel):fetchBoard(lo,lo+49).map(r=>({name:'You',sc:r.sc,acc:r.acc,cb:r.cb,lv:r.lv}))}catch(e){rows=null}
 const el=$('lbb');if(!el)return;
@@ -244,24 +245,28 @@ addEventListener('popstate',()=>{if(playing){if(!paused)pauseGame();history.push
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 const BAD=/\b(fuck\w*|shit\w*|bitch\w*|bastard|madarchod|bhenchod|behenchod|chutiya\w*|gandu|randi|harami)\b/gi;
 function cleanMsg(t){t=t.trim().replace(/\s+/g,' ');if(/https?:|www\.|\.com|\.in\b|@/i.test(t))return null;if(/\d{7,}/.test(t.replace(/\s/g,'')))return null;return t.replace(BAD,'***')}
+async function rankCheck(){if(!window.FB||!window.FBuser)return;
+const b=Math.floor((S.max-1)/50),lo=b*50+1;let r;try{r=await FB.myRank(b)}catch(e){return}
+const el=$('rk');if(!r||!el)return;const k='tzRank'+b,prev=+localStorage[k]||0;localStorage[k]=r.rank;
+el.innerHTML='Your rank: <b>#'+r.rank+'</b> (levels '+lo+'\u2013'+(lo+49)+')'+(prev&&r.rank>prev?'<br><span style="color:#ff8a8a">Someone passed you! You dropped from #'+prev+' to #'+r.rank+'. Play again to take your place back.</span>':'')}
 function chatScreen(){if(chatUnsub){chatUnsub();chatUnsub=null}
-if(!window.FB||!window.FBuser){box.innerHTML='<h1 style="font-size:2rem">Chat</h1><p>Chat needs internet and a logged-in account.</p><button id="bk">Back</button>';$('bk').onclick=menuScreen;return}
+if(!window.FB||!window.FBuser){box.innerHTML='<h1 style="font-size:2rem">Chat</h1><p>Create a free account to use chat.</p><button id="ca">Create account</button><br><button class="lnk" id="bk">Back</button>';$('bk').onclick=menuScreen;$('ca').onclick=()=>{localStorage.removeItem('tzGuest');window.offline=0;window.guest=0;authScreen('up')};return}
 const b=Math.floor((S.max-1)/50),lo=b*50+1,me=window.FBuser.uid;
-box.innerHTML=`<h1 style="font-size:2rem">Chat</h1><p>Levels ${lo}\u2013${lo+49} \u00b7 players in your leaderboard bracket</p><div class="list" id="cl" style="min-height:28vh"><p>Loading...</p></div><p class="err" id="ce"></p><input class="f" id="ci" maxlength="200" placeholder="Tell us your problem or say hi" autocomplete="off"><button id="cs">Send</button><br><button class="lnk" id="bk">Back</button><p style="font-size:.8rem">Be kind. No links, emails or phone numbers. The admin can read this chat.</p>`;
+box.innerHTML=`<h1 style="font-size:2rem">Chat</h1><p>Levels ${lo}\u2013${lo+49}. Players in your leaderboard bracket. The admin can read this chat.</p><input class="f" id="ci" maxlength="200" placeholder="Type your message here" autocomplete="off"><button id="cs">Send message</button><p class="err" id="ce"></p><div class="list" id="cl"><p>Loading...</p></div><button class="lnk" id="bk">Back</button><p style="font-size:.8rem">Be kind. No links, emails or phone numbers.</p>`;
 $('bk').onclick=()=>{if(chatUnsub){chatUnsub();chatUnsub=null}menuScreen()};
-chatUnsub=FB.chatListen(b,ms=>{const cl=$('cl');if(!cl)return;if(!ms){cl.innerHTML='<p>Could not load chat.</p>';return}
-cl.innerHTML=ms.length?ms.map(m=>`<div class="row" style="${m.uid===me?'background:#1b2540':''}"><span><b style="color:${m.name==='Admin'?'#ff8a8a':'#ffd24a'}">${esc(m.name||'')}</b><br>${esc(m.text||'')}</span></div>`).join(''):'<p>No messages yet. Say hi!</p>';cl.scrollTop=cl.scrollHeight});
+chatUnsub=FB.chatListen(b,(ms,er)=>{const cl=$('cl');if(!cl)return;if(!ms){cl.innerHTML='<p>Could not load chat ('+esc(er||'?')+'). Log out, log in again and retry.</p>';return}
+cl.innerHTML=ms.length?ms.slice().reverse().map(m=>`<div class="row" style="${m.uid===me?'background:#1b2540':''}"><span><b style="color:${m.name==='Admin'?'#ff8a8a':'#ffd24a'}">${esc(m.name||'')}</b><br>${esc(m.text||'')}</span></div>`).join(''):'<p>No messages yet. Say hi!</p>'});
 const send=async()=>{const i=$('ci'),e=$('ce');if(!i.value.trim())return;const t=cleanMsg(i.value);
 if(t===null){e.textContent='No links, emails or phone numbers please.';return}
 if(Date.now()-lastSend<3000){e.textContent='Please wait a few seconds.';return}
-e.textContent='';lastSend=Date.now();i.value='';const r=await FB.chatSend(b,t);if(r.err)e.textContent='Could not send. Try again.'};
+e.textContent='';lastSend=Date.now();const r=await FB.chatSend(b,t);if(r.err)e.textContent='Could not send ('+r.err+'). Log out, log in again and try.';else i.value=''};
 $('cs').onclick=send;$('ci').onkeydown=e=>{if(e.key==='Enter')send()}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 requestAnimationFrame(frame);boot();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail,updateProfile,deleteUser} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs,serverTimestamp,onSnapshot,addDoc} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,collection,query,orderBy,limit,getDocs,serverTimestamp,onSnapshot,addDoc,getCountFromServer,where} from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyDuyeNyKMEo85_1Tgcxzpy569HadBJ7gUs",authDomain:"typing-zombie-game.firebaseapp.com",projectId:"typing-zombie-game",storageBucket:"typing-zombie-game.firebasestorage.app",messagingSenderId:"487596932270",appId:"1:487596932270:web:afe476f5249e928162c13f"});
 const auth=getAuth(app),db=getFirestore(app),key=n=>n.toLowerCase(),ec=e=>(e&&e.code)||'x';
 window.FB={
@@ -282,8 +287,10 @@ async pull(uid){const d=await getDoc(doc(db,'users',uid));return d.exists()?d.da
 save(d){const u=window.FBuser;if(u)setDoc(doc(db,'users',u.uid),d,{merge:true}).catch(()=>{})},
 async submit(b,d){const u=window.FBuser;if(!u)return;try{const r=doc(db,'boards','b'+b,'entries',u.uid),s=await getDoc(r);if(!s.exists()||s.data().sc<d.sc)await setDoc(r,{...d,uid:u.uid,name:u.displayName||'Player',t:serverTimestamp()})}catch(e){}},
 async top(b){const q=query(collection(db,'boards','b'+b,'entries'),orderBy('sc','desc'),limit(10));return(await getDocs(q)).docs.map(x=>x.data())},
-chatListen(b,cb){return onSnapshot(query(collection(db,'chats',String(b),'messages'),orderBy('t','desc'),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).reverse()),()=>cb(null))},
-async chatSend(b,text){const u=window.FBuser;try{await addDoc(collection(db,'chats',String(b),'messages'),{uid:u.uid,name:u.displayName||'Player',text,t:serverTimestamp()});return{ok:1}}catch(e){return{err:ec(e)}}}
+chatListen(b,cb){return onSnapshot(query(collection(db,'chats',String(b),'messages'),orderBy('t','desc'),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).reverse()),er=>cb(null,er&&er.code))},
+async chatSend(b,text){const u=window.FBuser;try{await addDoc(collection(db,'chats',String(b),'messages'),{uid:u.uid,name:u.displayName||'Player',text,t:serverTimestamp()});return{ok:1}}catch(e){return{err:ec(e)}}},
+async myRank(b){const u=window.FBuser;if(!u)return null;const s=await getDoc(doc(db,'boards','b'+b,'entries',u.uid));if(!s.exists())return null;const sc=s.data().sc;
+const c=await getCountFromServer(query(collection(db,'boards','b'+b,'entries'),where('sc','>',sc)));return{rank:c.data().count+1,sc}}
 };
 onAuthStateChanged(auth,u=>{window.FBuser=u;if(!window.FBbusy&&window.onAuth)window.onAuth(u)});
 </script>
